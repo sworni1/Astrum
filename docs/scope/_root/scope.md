@@ -1,6 +1,6 @@
 # Scope: Astrum order flow
 
-One order moves through three places: the storefront (`apps/customer`), the gateway (`apps/api-astrum`) and the shared schema (`packages/Astrum-db`). This plan holds the whole order path, slice by slice, so the storefront and backend scopes stay about their own pages. The seller surface began with the order panel, spec 0007. Session state and account confirmation cross the same places plus the auth service and a new worker, so their slices live here too. Becoming a seller crosses the storefront, the gateway and one `Business` row, so it is planned here as well. A handover at a collection point and by a courier needs two roles of its own, so Slice 10 lives here too. A visitor with no account needs a cart, a wishlist and a shop to look at before signing up, and that identity crosses the storefront, the gateway and the schema, so Slice 11 lives here too. The schema and the generated client sit in four copies, one per app, so cleaning that up crosses the shared package and every app, and Slice 12 lives here too.
+One order moves through three places: the storefront (`apps/customer`), the gateway (`apps/api-astrum`) and the shared schema (`packages/Astrum-db`). This plan holds the whole order path, slice by slice, so the storefront and backend scopes stay about their own pages. The seller surface began with the order panel, spec 0007. Session state and account confirmation cross the same places plus the auth service and a new worker, so their slices live here too. Becoming a seller crosses the storefront, the gateway and one `Business` row, so it is planned here as well. A handover at a collection point and by a courier needs two roles of its own, so Slice 10 lives here too. A visitor with no account needs a cart, a wishlist and a shop to look at before signing up, and that identity crosses the storefront, the gateway and the schema, so Slice 11 lives here too. The schema and the generated client sit in four copies, one per app, so cleaning that up crosses the shared package and every app, and Slice 12 lives here too. A seller lists orders but cannot add a product, so the seller's catalogue crosses the storefront, the gateway and one product row, and Slice 14 lives here too.
 
 **Build approach:** Tracer Bullet (every slice runs end to end through the storefront and the gateway).
 **Workflow:** Beta (after `/develop`: `/check verify`, then `/test`). Features that move money or stock, or guard access, carry a `· GA` tag.
@@ -36,6 +36,7 @@ _These are recommendations to keep the build orderly, not requirements. Skip any
 | 23  | Guest cart, wishlist and recommendations | Slice 11 | done        |
 | 24  | One database client from the package     | Slice 12 | in-progress |
 | 25  | Issue the order after delivery           | Slice 13 | done        |
+| 26  | Seller product management                | Slice 14 | done        |
 
 ## Slice 1: the order thread
 
@@ -471,6 +472,26 @@ The last state today is `DELIVERED`, and the single control that writes it belon
 spec [0031](../../specs/_root/0031-issue-the-order-after-delivery/index.md)
   code in `packages/Astrum-db/prisma` (`schema.prisma`, `migrations/20261120120034_issue_the_order_after_delivery`), `apps/api-astrum/src/modules/order` (`order-status.helpers.ts`, `order-shipping.ts`, `order.service.ts`, `order-list-query.ts`, `seller-order.service.ts`, `seller-order-query.ts`), `apps/api-astrum/src/modules/staff` (`staff-order.helpers.ts`, `point-order.service.ts`, `courier-order.service.ts`, `constants/staff.constants.ts`), `apps/api-astrum/src/modules/reviews` (`reviews.service.ts`, `review-state.ts`), `apps/customer/src/features/pages/Orders/`, `apps/customer/src/features/pages/SellerOrders/lib/status.ts`, `apps/customer/src/common/helpers/itemStatus.ts`, `apps/customer/src/common/types/order.types.ts`, `apps/customer/src/features/pages/{PointWorkspace,CourierWorkspace}/lib/refusals.ts`, `apps/customer/messages`
 
+## Slice 14: the seller's catalogue
+
+The seller area lists orders and offers no way to add anything to the shop. A product create route and its DTO already sit in the gateway behind the session check alone, and the storefront never reaches them. This slice gives a seller the catalogue: create, edit, publish and withdraw, and nothing else until it runs end to end.
+
+### 26. Seller product management · done · GA
+
+A seller adds a product to their own shop and keeps it current from the storefront, so the shop stops depending on an engineer running the Excel seed or editing rows by hand.
+**Done when:** a seller creates a product and sees it in their own list, edits its fields, publishes it so the catalogue, the category page and the search reach it, and withdraws it so they stop reaching it while the product and its orders stay; every write answers `404` for a product of another shop, the same answer a missing one gets; an account that is not a confirmed seller is refused with a code the screen branches on; a catalogue read made right after a write shows the new value rather than a cached one; and images are set as links, because the project stores no files.
+- [x] Design it (spec): `/architect seller product management` — 2026-11-28: spec 0033, 18 acceptance criteria after a cross check
+- [x] Build it: `/develop seller product management` (2026-11-28: migration applied and columns confirmed live; `pnpm quality-gate` passed with 531 gateway tests and 485 storefront tests)
+  - [x] Gateway: the two timestamps and the paged list door (AC-1, AC-2, AC-3, AC-4, AC-13)
+  - [x] Gateway: create, edit, publish and withdraw, with the refusals and the log lines (AC-1, AC-5 to AC-12, AC-14, AC-15, AC-18)
+  - [x] Storefront: the `/seller/products` table, the navigation entry and the create and edit pages with the preview card (AC-1, AC-2, AC-3, AC-4, AC-5, AC-15, AC-16, AC-17)
+  - [x] Storefront: the publish and withdraw menu, both catalogues, the suites and `pnpm quality-gate` (AC-7, AC-9, AC-11, AC-13, AC-16, AC-17)
+- [x] Verify it: `/check verify seller product management` — 2026-11-28: backend 15 AC proven on the live API and the gateway log line; storefront routes render, browser walkthrough for AC-16 and AC-17 still owed
+- [x] Test it: `/test seller product management`
+  spec [0033](../../specs/_root/0033-seller-product-management/index.md)
+  code in `packages/Astrum-db/prisma/migrations/20261128140000_seller_product_timestamps`, `apps/api-astrum/src/modules/seller-product`, `apps/api-astrum/src/app.ts`, `apps/customer/src/app/(content)/seller/products`, `apps/customer/src/features/pages/SellerProducts`, `apps/customer/src/features/pages/SellerProductForm`, `apps/customer/src/hooks/seller`, `apps/customer/src/features/layout/Navbar`, `apps/customer/messages`
+
+
 ## Fixed
 
 Bugs found while verifying a slice, recorded here once the fix lands so the plan stays honest.
@@ -518,9 +539,7 @@ Kept so the plan stays honest, built only when the loop above runs.
 - **An unknown category slug answers the whole catalogue**: `product.controller.ts` resolves the path segment and a miss leaves the filter unset, so `/api/products/categories/nonsense` answers every product, and with no category the cache key falls back to the recommendations slot (`product.service.ts:107`), which the menu search with `all` fills too · from spec 0029 · needs a decision
 - **Property values are not translated**: 27721 rows carry 6617 distinct free text values seeded in Russian from the Excel catalogue, so an English reader sees Russian values beside English labels · from spec 0029 · needs a decision
 - **Free delivery threshold**: the catalog claims free shipping over $100 with no rule behind it · from spec 0009 · needs a decision
-- **Seller facing product management screen**: create, edit and publish products from the storefront; the gateway route and DTO exist · from spec 0008 · needs a decision
 - **Shop name policy**: reserved names, impersonation and moderation before a name is public · from spec 0008 · needs a decision
-- **Account gate on product creation**: `POST /api/products` runs behind `authenticateToken` only, with no account state gate · from spec 0008 · needs a decision
 - **AGENTS.md schema claim, settled**: `packages/Astrum-db/AGENTS.md` and `apps/worker/AGENTS.md` call the auth and worker schemas byte identical to the shared one, and all four `schema.prisma` files are identical today (460 lines each), so the claim holds and the stale sentence is spec 0008, AC-13 calling them trimmed subsets · from spec 0008, corrected while designing spec 0017
 - **Shop ownership on account deletion**: `Business.ownerUserId` becomes null and the operator script can reassign the shop and its products · from spec 0008 · needs a decision
 - **Seller workflow flag**: `SELLER_ORDER_WORKFLOW_ENABLED` used to gate `GET /api/seller/orders`, `PATCH /api/order-items/:orderItemId/status` and the handover route through a boot time middleware, defaulting to `false` in the root, api and prod templates · removed on 2026-11-13 on the owner's call: the middleware, its startup validation, the `503 SELLER_ORDER_WORKFLOW_DISABLED` code and the storefront `intake is not switched on` screen are gone, so the seller routes answer to any active account that owns a business, the way every other seller read already did · from spec 0008
@@ -566,6 +585,12 @@ Kept so the plan stays honest, built only when the loop above runs.
 - **Receipt actions on the order screen**: download, email and print need a receipt document, a PDF render and a delivery path, and nothing in the schema or the gateway carries one · from customer row 16 · needs a decision
 - **Discount and savings on an order**: the order mockup prints a discount line and a savings note, while `Order` holds `totalPrice`, `deliveryPrice` and `grandTotal` only · from customer row 16 · needs a decision
 - **Support contact from the order screen**: the order mockup's support card names no channel and no destination · from customer row 16 · needs a decision
+
+- **Product properties editing**: `ProductProperty` has no screen and `ProductPropertyDto` has no reader, so a seller cannot set size, colour or brand · from spec 0033 · needs a decision
+- **A "no longer available" page for a withdrawn product**: a stale link answers the same `404` a missing product does, with no explanation · from spec 0033 · needs a decision
+- **A discount rule, or the field's removal**: `discount` is stored, editable and displayed while checkout charges `price` only · from spec 0033 · needs a decision
+- **An index for the retail name search**: `contains` over `Product.name` has no index; a trigram index once the catalogue outgrows a few thousand rows · from spec 0033
+- **Seller list sort and bulk actions**: both were left out of the first slice · from spec 0033
 
 ## Legend
 

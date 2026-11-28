@@ -37,7 +37,7 @@ pnpm --filter @astrum/db seed:excel
 ## Gotchas
 
 - `generated/prisma` is not committed; a fresh checkout needs `pnpm db:generate` before any type check or build.
-- Every consumer generates its own copy of the client: `apps/api-astrum/generated/prisma` used to be a symlink into this package, which let a generate from either side overwrite the other's client from a schema that had drifted. `apps/api-astrum`, `apps/auth-astrum` and `apps/worker` each carry a `prisma/schema.prisma` that must stay byte identical to this one (copy it over after an edit); if two of them ever differ, the app and its tests fight over relation field names.
+- This package is the only place that generates the client: `apps/customer`, `apps/api-astrum`, `apps/auth-astrum` and `apps/worker` import it from `@astrum/db` and no longer carry a `prisma/schema.prisma` of their own. A schema edit lands here once, then `pnpm db:generate`.
 - `seed:excel` runs with `--max-old-space-size=8192` and reads every xlsx file inside `Бесплатная база товаров 2018`.
 - Build scripts are allowlisted in `pnpm-workspace.yaml` under `allowBuilds` (pnpm 12 ignores `pnpm.onlyBuiltDependencies`); a new native dependency needs an entry there or its install script is skipped.
 

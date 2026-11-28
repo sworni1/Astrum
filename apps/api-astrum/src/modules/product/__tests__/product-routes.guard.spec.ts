@@ -46,15 +46,13 @@ const collectRoutes = (
 describe("productRoutes write guards", () => {
   const routes = collectRoutes(productRoutes);
 
-  it("finds the write routes it is meant to guard", () => {
+  it("finds the only remaining write, the review creation", () => {
     const writes = routes.filter((route) =>
       route.methods.some((method) => method !== "get"),
     );
 
-    expect(writes.map((route) => route.path)).toEqual(
-      expect.arrayContaining(["/", "/"]),
-    );
-    expect(writes).toHaveLength(2);
+    expect(writes.map((route) => route.path)).toEqual(["/"]);
+    expect(writes).toHaveLength(1);
   });
 
   it("carries requireSession on every non GET route", () => {

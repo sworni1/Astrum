@@ -40,6 +40,7 @@ import pickupRoutes from "./modules/pickup/pickup.routes";
 import productRoutes from "./modules/product/product.routes";
 import { reviewsRouter } from "./modules/reviews/reviews.routes";
 import sellerOnboardingRoutes from "./modules/seller/onboarding.routes";
+import sellerProductRoutes from "./modules/seller-product/seller-product.routes";
 import shippingRoutes from "./modules/shipping/shipping.routes";
 import staffRoutes from "./modules/staff/staff.routes";
 import userRoutes from "./modules/user/user.routes";
@@ -119,6 +120,11 @@ app.use("/api/products", optionalAuth, productRoutes);
 app.use("/api/wishlist", optionalAuth, wishlistRoutes);
 app.use("/api/cart", optionalAuth, cartRoutes);
 app.use("/api/orders", authenticateToken, orderRoutes);
+app.use(
+  "/api/seller/products",
+  authenticateToken,
+  sellerProductRoutes,
+);
 app.use(
   "/api",
   authenticateToken,
