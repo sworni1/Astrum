@@ -63,4 +63,8 @@ pnpm --filter @astrum/api check-types
 - The access log skip rule reads `(req.originalUrl || req.url)`, not `req.path`: inside a mounted router `req.path` is relative to the mount point, so a path comparison silently stops matching and the confirm token lands in the log.
 - `requireActiveAccount` answers `503` when the account status cannot be read, and `403 EMAIL_NOT_CONFIRMED` for a `PENDING` account.
 
+## Agent skills
+
+Declined: Stripe (payments) — no Agent Skill or MCP server was looked up.
+
 _Drafted by /audit from the repo, worth a quick human pass. Edit freely: once a line stops matching this draft, later runs treat it as curated and will flag rather than overwrite it._

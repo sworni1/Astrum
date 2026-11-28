@@ -52,7 +52,7 @@ pnpm --filter @astrum/worker check-types
 - A message is acked only after the send succeeded, so a crash mid delivery repeats the message instead of dropping it.
 - Every attempt mints a fresh token and replaces the previous link, because the raw token lives only in the letter and never in the queue.
 - An unknown user, an address that changed since the event, or an unparsable body is acked and logged as `email.skipped`, never retried.
-- `prisma/schema.prisma` is a copy of `packages/Astrum-db/prisma/schema.prisma` and must stay byte identical to it.
+- The worker imports the client from `@astrum/db/client` and carries no `prisma/schema.prisma` of its own; the schema lives only in `packages/Astrum-db`.
 - This package has no ESLint: `lint`, `format` and `format:check` are echo stubs that exit 0.
 
 ## Gotchas
