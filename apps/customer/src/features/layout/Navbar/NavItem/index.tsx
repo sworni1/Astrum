@@ -11,7 +11,12 @@ type Props = {
 
 const NavItem = ({ icon, count, href, loading, label }: Props) => {
   return (
-    <Link href={href} aria-label={label} title={label}>
+    <Link
+      href={href}
+      aria-label={label}
+      title={label}
+      className="inline-flex items-center justify-center rounded-md p-1 text-foreground/80 transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+    >
       <div className="relative inline-flex align-middle">
         {icon}
         {loading

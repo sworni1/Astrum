@@ -38,7 +38,8 @@
     "point": "My point",
     "courier": "Courier",
     "signIn": "Sign in",
-    "register": "Register"
+    "register": "Register",
+    "products": "Products"
   },
   "footer": {
     "about": "About",
@@ -815,6 +816,127 @@
       "Construction": "Construction",
       "RAM": "RAM",
       "Connectivity": "Connectivity"
+    }
+  },
+  "sellerProducts": {
+    "title": "Products",
+    "subtitle": "Everything your shop sells, in one place.",
+    "found": "{count} products",
+    "newProduct": "New product",
+    "retry": "Try again",
+    "filters": {
+      "label": "Filter by state"
+    },
+    "search": {
+      "placeholder": "Search by name",
+      "label": "Search products by name"
+    },
+    "columns": {
+      "product": "Product",
+      "category": "Category",
+      "price": "Price",
+      "stock": "Stock",
+      "state": "State",
+      "actions": "Actions"
+    },
+    "stock": {
+      "out": "Out of stock",
+      "count": "{count} in stock"
+    },
+    "states": {
+      "all": "All",
+      "draft": "Draft",
+      "published": "Published",
+      "withdrawn": "Withdrawn",
+      "loadingLabel": "Loading products",
+      "failureTitle": "Could not load your products",
+      "failureText": "Something went wrong on the way. Try again.",
+      "notSellerTitle": "You do not run a shop yet",
+      "notSellerText": "Open a shop first, then your products will live here.",
+      "notSellerAction": "Open a shop"
+    },
+    "empty": {
+      "noProducts": {
+        "title": "No products yet",
+        "text": "Add your first product and it will show here as a draft."
+      },
+      "noMatch": {
+        "title": "Nothing matches",
+        "text": "Try a different name or state."
+      }
+    },
+    "pagination": {
+      "label": "Product pages",
+      "back": "Back",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}"
+    },
+    "actions": {
+      "edit": "Edit",
+      "publish": "Publish",
+      "publishing": "Publishing...",
+      "withdraw": "Withdraw",
+      "withdrawing": "Withdrawing...",
+      "savedToast": "Product updated"
+    },
+    "withdrawDialog": {
+      "title": "Withdraw this product?",
+      "text": "It leaves the shop and every category page at once. Cart lines and orders stay as they are.",
+      "cancel": "Keep it",
+      "confirm": "Withdraw"
+    },
+    "errors": {
+      "failure": "That did not work. Try again.",
+      "changed": "This product changed in another tab. Reload it and try again.",
+      "incomplete": "The product is missing a required field and cannot be published yet."
+    },
+    "form": {
+      "title": "New product",
+      "editTitle": "Edit product",
+      "subtitle": "Fill in every field. Your shop sees it the moment you publish.",
+      "back": "Back to products",
+      "submit": "Save product",
+      "submitting": "Saving...",
+      "savedToast": "Product saved",
+      "notFoundTitle": "Product not found on this page",
+      "notFoundText": "Return to the list and open it from there.",
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "quantity": "Quantity",
+        "price": "Price",
+        "discount": "Discount",
+        "category": "Category",
+        "currency": "Currency",
+        "images": "Gallery image URLs",
+        "previewImage": "Preview image URL"
+      },
+      "hints": {
+        "name": "3 to 100 characters.",
+        "description": "10 to 1000 characters.",
+        "quantity": "Zero means out of stock.",
+        "discount": "Optional. Shown on the card only.",
+        "images": "One URL per line, up to ten.",
+        "previewImage": "A full URL, for example https://example.com/image.png"
+      },
+      "preview": {
+        "title": "Buyer preview",
+        "outOfStock": "Out of stock",
+        "noImage": "No image yet"
+      }
+    },
+    "validation": {
+      "nameTooShort": "Name must be at least 3 characters",
+      "nameTooLong": "Name cannot exceed 100 characters",
+      "descriptionTooShort": "Description must be at least 10 characters",
+      "descriptionTooLong": "Description cannot exceed 1000 characters",
+      "quantityInvalid": "Quantity must be a whole number of zero or more",
+      "priceInvalid": "Price must be greater than zero",
+      "discountInvalid": "Discount must be zero or more, or empty",
+      "previewRequired": "Preview image is required",
+      "previewInvalid": "Preview image must be a URL",
+      "imagesInvalid": "Enter up to ten valid URLs, one per line",
+      "fieldInvalid": "Check this field"
     }
   }
 }

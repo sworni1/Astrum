@@ -2,7 +2,6 @@ import type { Product, ProductCategory } from "@astrum/db/client";
 import { prisma } from "../../../lib/prisma";
 import {
   getOrSet,
-  invalidateLists,
   listTtlSeconds,
   productTtlSeconds,
   readVersion,
@@ -23,12 +22,7 @@ import {
   PRODUCT_LIST_ORDER_BY,
   PUBLIC_PRODUCT_WHERE,
 } from "./constants/product.constants";
-import type { CreateProductDto } from "./dto/create-product.dto";
-import {
-  invalidCursor,
-  productNotFound,
-  sellerNotAssigned,
-} from "./helpers/product.errors";
+import { invalidCursor, productNotFound } from "./helpers/product.errors";
 import { readPageRatings } from "./helpers/product-rating.helpers";
 
 export class ProductService {
@@ -126,25 +120,6 @@ export class ProductService {
       nextCursor: page.nextCursor,
       hasNextPage: page.hasNextPage,
     };
-  }
-
-  async createProduct(userId: string, dto: CreateProductDto) {
-    const business = await prisma.business.findUnique({
-      where: { ownerUserId: userId },
-      select: { id: true },
-    });
-
-    if (!business) {
-      throw sellerNotAssigned();
-    }
-
-    const product = await prisma.product.create({
-      data: { ...dto, businessId: business.id },
-    });
-
-    await invalidateLists();
-
-    return product;
   }
 
   private async loadPublicProduct(productId: Product["id"]) {

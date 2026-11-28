@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Store, Truck } from "lucide-react";
+import { MapPin, Package, Store, Truck } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
@@ -127,14 +127,24 @@ export function MobileMenuSheet({
             </Link>
 
             {isSeller && (
-              <Link
-                href="/seller/orders"
-                className="flex w-full items-center space-x-3 p-2 rounded-md hover:bg-muted transition"
-                onClick={() => onOpenChange(false)}
-              >
-                <Store size={24} />
-                <span>{t("sales")}</span>
-              </Link>
+              <>
+                <Link
+                  href="/seller/orders"
+                  className="flex w-full items-center space-x-3 p-2 rounded-md hover:bg-muted transition"
+                  onClick={() => onOpenChange(false)}
+                >
+                  <Store size={24} />
+                  <span>{t("sales")}</span>
+                </Link>
+                <Link
+                  href="/seller/products"
+                  className="flex w-full items-center space-x-3 p-2 rounded-md hover:bg-muted transition"
+                  onClick={() => onOpenChange(false)}
+                >
+                  <Package size={24} />
+                  <span>{t("products")}</span>
+                </Link>
+              </>
             )}
 
             {hasRole(staffRoles, "POINT_WORKER") && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Store, Truck } from "lucide-react";
+import { Boxes, MapPin, Store, Truck } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -89,11 +89,18 @@ export default function Navbar({ guest }: NavbarProps) {
             />
           )}
           {isSeller && (
-            <NavItem
-              icon={<Store size={25} />}
-              href={"/seller/orders"}
-              label={t("sales")}
-            />
+            <>
+              <NavItem
+                icon={<Store size={25} />}
+                href={"/seller/orders"}
+                label={t("sales")}
+              />
+              <NavItem
+                icon={<Boxes size={25} />}
+                href={"/seller/products"}
+                label={t("products")}
+              />
+            </>
           )}
           {hasRole(staffRoles, "POINT_WORKER") && (
             <NavItem

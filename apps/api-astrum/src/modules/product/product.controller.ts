@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { handleErrors } from "../../common/helpers/errorHandler";
-import type { AuthenticatedUserRequest } from "../../common/types/jwt.payload";
 import { ownerForRead } from "../guest/guest.identity";
 import {
   readQueryString,
@@ -58,17 +57,6 @@ export class ProductController {
       );
 
       res.status(StatusCodes.OK).json(products);
-    } catch (err) {
-      handleErrors(res, err);
-    }
-  }
-
-  async createProduct(req: Request, res: Response) {
-    try {
-      const { userId } = req as AuthenticatedUserRequest;
-      const userData = await productService.createProduct(userId, req.body);
-
-      res.status(StatusCodes.OK).json(userData);
     } catch (err) {
       handleErrors(res, err);
     }

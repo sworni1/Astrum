@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import { StatusCodes } from "http-status-codes";
 import { CreateOrderDto } from "../../modules/order/dto/create-order.dto";
 import { UpdateOrderStatusDto } from "../../modules/order/dto/update-order-status.dto";
-import { CreateProductDto } from "../../modules/product/dto/create-product.dto";
+import { CreateProductDto } from "../../modules/seller-product/dto/create-product.dto";
 import { validateDto } from "../validateDto";
 
 type RunOptions = {
