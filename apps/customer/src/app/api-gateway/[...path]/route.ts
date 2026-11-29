@@ -46,7 +46,15 @@ async function proxy(request: Request, context: ProxyContext): Promise<Response>
   }
 
   const incoming = new URL(request.url);
-  const target = `${GATEWAY_URL}/api/${path.join("/")}${incoming.search}`;
+  const encodedPath = path.map((segment) => encodeURIComponent(segment)).join("/");
+  const target = new URL(`/api/${encodedPath}${incoming.search}`, GATEWAY_URL);
+
+  if (!target.pathname.startsWith("/api/")) {
+    return NextResponse.json(
+      { code: "INVALID_PATH", message: "Invalid path" },
+      { status: 400 },
+    );
+  }
 
   const headers = new Headers();
 
