@@ -89,7 +89,7 @@ describe("runOrderShipping", () => {
     info.mockRestore();
   });
 
-  it("отправляет заказ, принятый больше минуты назад (AC-2)", async () => {
+  it("отправляет заказ, принятый больше задержки назад (AC-2)", async () => {
     const client = wire({ confirmed: [order()] });
 
     await runOrderShipping(new Date(NOW));
@@ -122,7 +122,10 @@ describe("runOrderShipping", () => {
   it("считает время от оплаты, а не от создания заказа (AC-2)", async () => {
     const client = wire({
       confirmed: [
-        order({ createdAt: ago(600_000), payments: [{ paidAt: ago(20_000) }] }),
+        order({
+          createdAt: ago(600_000),
+          payments: [{ paidAt: ago(ORDER_SHIPPING_DELAY_MS / 2) }],
+        }),
       ],
     });
 
@@ -132,7 +135,7 @@ describe("runOrderShipping", () => {
     expect(recomputeMock).not.toHaveBeenCalled();
   });
 
-  it("отправляет заказ, оплаченный больше минуты назад (AC-2)", async () => {
+  it("отправляет заказ, оплаченный больше задержки назад (AC-2)", async () => {
     const client = wire({
       confirmed: [
         order({

@@ -61,9 +61,9 @@ export const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9_-]+$/;
 export const REPLAY_ATTEMPTS = 3;
 export const REPLAY_RETRY_DELAY_MS = 100;
 
-export const ORDER_SHIPPING_DELAY_MS = 60_000;
+export const ORDER_SHIPPING_DELAY_MS = 10_000;
 
-export const ORDER_SHIPPING_INTERVAL_MS = 60_000;
+export const ORDER_SHIPPING_INTERVAL_MS = 5_000;
 
 export const ORDER_SHIPPING_BATCH = 20;
 
