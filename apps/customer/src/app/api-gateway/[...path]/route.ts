@@ -23,8 +23,28 @@ export const dynamic = "force-dynamic";
 
 type ProxyContext = { params: Promise<{ path: string[] }> };
 
+const INVALID_PATH_SEGMENTS = new Set([".", ".."]);
+
+function isValidPath(path: string[]): boolean {
+  return path.every(
+    (segment) =>
+      segment.length > 0 &&
+      !INVALID_PATH_SEGMENTS.has(segment) &&
+      !segment.includes("/") &&
+      !segment.includes("\\"),
+  );
+}
+
 async function proxy(request: Request, context: ProxyContext): Promise<Response> {
   const { path } = await context.params;
+
+  if (!isValidPath(path)) {
+    return NextResponse.json(
+      { code: "INVALID_PATH", message: "Invalid path" },
+      { status: 400 },
+    );
+  }
+
   const incoming = new URL(request.url);
   const target = `${GATEWAY_URL}/api/${path.join("/")}${incoming.search}`;
 
