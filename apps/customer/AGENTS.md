@@ -76,7 +76,6 @@ Three rules carry the machine checkable part: `max-lines` at 400 code lines, `no
 
 ## Gotchas
 
-- `apps/customer/e:/Astrum` is leftover junk from an absolute path created relative to the workspace root. It is excluded in the root `.dockerignore`, so it never reaches an image.
 - Apollo Client packages are installed but no source file imports them; the data layer is SWR plus server fetchers.
 - Next 16 removed `next lint` and the `eslint` config key; lint runs as `eslint .` through `eslint.config.mjs` (flat config), so `next build` never lints.
 - `images.qualities` lists `85` explicitly: Next 16 defaults to `[75]` and rejects unlisted `quality` values.
